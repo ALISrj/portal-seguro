@@ -43,13 +43,17 @@ CORTES = [
     ("sebastian_bloque9.m4a", 0.00, 9.70, 365.0),
 ]
 
+# Tramos del video (segundos) que se eliminan: pantalla quieta y sin voz entre frases.
+RECORTES = [(66.8, 71.6), (125.0, 132.3), (171.0, 176.3), (204.8, 206.7), (223.8, 225.5), (253.9, 256.3),
+            (278.3, 280.3), (303.9, 314.7), (352.4, 354.5)]
+
 FS = 48000
 
 
 def leer(ruta):
-    """Decodifica a mono 48 kHz, quita graves de fondo y normaliza el volumen a -16 LUFS."""
+    """Decodifica a mono 48 kHz, quita graves de fondo, suprime ruido (afftdn) y normaliza el volumen a -16 LUFS."""
     crudo = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", ruta, "-af",
-                            "highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11", "-ac", "1", "-ar", str(FS),
+                            "highpass=f=80,afftdn=nr=12:nf=-45:tn=1,loudnorm=I=-16:TP=-1.5:LRA=11", "-ac", "1", "-ar", str(FS),
                             "-f", "f32le", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(crudo, np.float32)
 
@@ -68,11 +72,18 @@ for archivo, ini, fin, en in CORTES:
     trozo = trozo[:max(0, len(pista) - a)]
     pista[a:a + len(trozo)] += trozo
     print(f"  {archivo:26} {ini:6.2f}-{fin:6.2f}  ->  {en:6.1f} a {en + len(trozo) / FS:6.1f} s")
+conservar = np.ones(len(pista), bool)
+for a, b in RECORTES:
+    assert not np.any(np.abs(pista[int(a * FS):int(b * FS)]) > 1e-4), f"hay voz en el recorte {a}-{b}"
+    conservar[int(a * FS):int(b * FS)] = False
+pista = pista[conservar]
 wav = os.path.join(AQUI, "voz", "_pista.wav")
 with wave.open(wav, "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(FS)
     w.writeframes((np.clip(pista, -1, 1) * 32767).astype(np.int16).tobytes())
+quitar = "+".join(f"between(t,{a},{b})" for a, b in RECORTES)
 subprocess.run(["ffmpeg", "-y", "-nostdin", "-loglevel", "error", "-i", VIDEO, "-i", wav, "-map", "0:v", "-map", "1:a",
-                "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart", SALIDA], check=True)
+                "-vf", f"select='not({quitar})',setpts=N/FRAME_RATE/TB", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+                "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", "-movflags", "+faststart", SALIDA], check=True)
 os.remove(wav)
-print("listo:", SALIDA)
+print("listo:", SALIDA, f"{len(pista) / FS:.1f} s")
