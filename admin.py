@@ -15,9 +15,11 @@ def usuarios():
     q = request.args.get("q", "")
     con = get_db()
     sql = "SELECT id, usuario, nombre, correo, rol, activo FROM usuarios"
+    params = ()
     if q:
-        sql += " WHERE usuario LIKE '%" + q + "%' OR nombre LIKE '%" + q + "%'"
-    filas = con.execute(sql).fetchall()
+        sql += " WHERE usuario LIKE ? OR nombre LIKE ?"
+        params = ("%" + q + "%", "%" + q + "%")
+    filas = con.execute(sql, params).fetchall()
     return render_template("admin_usuarios.html", usuarios=filas, q=q)
 
 

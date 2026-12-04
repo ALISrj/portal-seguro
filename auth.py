@@ -24,13 +24,12 @@ def login():
         usuario = request.form["usuario"]
         clave = request.form["clave"]
         con = get_db()
-        existe = con.execute("SELECT id FROM usuarios WHERE usuario = '%s'" % usuario).fetchone()
+        existe = con.execute("SELECT id FROM usuarios WHERE usuario = ?", (usuario,)).fetchone()
         if not existe:
             error = "El usuario no existe"
         else:
-            sql = ("SELECT * FROM usuarios WHERE usuario = '" + usuario
-                   + "' AND clave = '" + hash_clave(clave) + "'")
-            fila = con.execute(sql).fetchone()
+            sql = "SELECT * FROM usuarios WHERE usuario = ? AND clave = ?"
+            fila = con.execute(sql, (usuario, hash_clave(clave))).fetchone()
             if fila is None:
                 error = "Contraseña incorrecta"
             elif not fila["activo"]:
