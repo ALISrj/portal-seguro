@@ -20,3 +20,5 @@ Notas:
 - El enunciado exige al menos una prueba de seguridad en el video; los bloques 4, 5 y 6 cubren cuatro de los cinco casos.
 - Si se muestra la versión 1 en vivo, hacerlo en un segundo puerto para no mezclar bases de datos:
   `git worktree add ../portal-v1 v1` y, desde esa carpeta, `../portal-seguro/.venv/bin/flask --app app run -p 5051`.
+
+La narración palabra por palabra, con el conteo por bloque, está en `guion_narracion.md`.
