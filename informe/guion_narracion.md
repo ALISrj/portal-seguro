@@ -15,7 +15,7 @@ EN PANTALLA: diagrama de componentes; luego `seguridad.py`, tabla `PERMISOS` y f
 La idea central de la arquitectura es que toda petición pasa por un único punto de control antes de llegar a cualquier pantalla. Ese punto hace tres comprobaciones en orden. Primero, autenticación: que exista una sesión válida guardada en el servidor. Segundo, autorización: que el rol del usuario esté en esta tabla de permisos. Y tercero, que los formularios traigan un token contra falsificación de peticiones. Lo importante es la denegación por defecto: si una ruta no aparece en la tabla, nadie puede entrar. Así no dependemos de acordarnos de proteger cada pantalla.
 
 ## Bloque 3. Funcionamiento por rol (1:30 a 2:45) · Alex
-EN PANTALLA: entrar como `admin`, crear un usuario, cambiar un rol, salir; entrar como `docente1`, cambiar una nota, salir; entrar como `estudiante1`, abrir el portal.
+EN PANTALLA: entrar como `admin`, crear un usuario, abrir su edición, salir; entrar como `docente1`, cambiar una nota, salir; entrar como `estudiante1`, abrir el portal.
 
 Entramos como administrador. El menú muestra Usuarios y Auditoría. Creamos un usuario nuevo: el sistema exige una contraseña de al menos diez caracteres con mayúsculas, minúsculas, números y un símbolo. También podemos cambiar el rol de una cuenta o desactivarla. Fíjense en que el administrador no tiene acceso a las notas. Ahora cerramos sesión y entramos como docente. El menú cambia: aparece el sistema administrativo, donde puede modificar las notas, pero no ve la gestión de usuarios. Eso es separación de funciones. Por último entramos como estudiante. Solo tiene el portal académico y su perfil, y en el portal ve únicamente sus propias notas, no las de sus compañeros.
 
@@ -30,9 +30,9 @@ EN PANTALLA: cerrar sesión; usuario `admin'--`; después cinco contraseñas inc
 Ahora atacamos el inicio de sesión. Escribimos admin, comilla, dos guiones, que es una inyección SQL clásica. En la primera versión esto nos dejaba entrar como administrador sin contraseña. Ahora se rechaza, porque todas las consultas usan parámetros y el texto nunca se interpreta como código. El mensaje es siempre el mismo, así no revelamos si un usuario existe. Probamos también fuerza bruta: cinco contraseñas incorrectas seguidas con el segundo estudiante. Al sexto intento ponemos la contraseña correcta y tampoco entra, porque la cuenta quedó bloqueada quince minutos.
 
 ## Bloque 6. Sesiones (4:40 a 5:20) · Sebastián
-EN PANTALLA: entrar; herramientas del navegador, Application, Cookies; cerrar sesión; pedir `/portal`.
+EN PANTALLA: entrar; ficha con los atributos de la cookie de sesión; cerrar sesión; pedir `/portal`.
 
-Iniciamos sesión y abrimos las herramientas del navegador. La cookie solo contiene un identificador aleatorio y está marcada como HttpOnly y SameSite, así que un script no puede leerla. Cerramos sesión y pedimos otra vez el portal: nos devuelve al inicio de sesión. La sesión se borra en el servidor, de modo que una copia de la cookie ya no sirve.
+Iniciamos sesión y revisamos la cookie que guarda el navegador. Solo contiene dos tokens aleatorios, sin el usuario ni el rol, y está marcada como HttpOnly y SameSite, así que un script no puede leerla. Cerramos sesión y pedimos otra vez el portal: nos devuelve al inicio de sesión. La sesión se borra en el servidor, de modo que una copia de la cookie ya no sirve.
 
 ## Bloque 7. Auditoría (5:20 a 6:00) · Sebastián
 EN PANTALLA: entrar como `admin`; abrir Auditoría; abrir la ficha de `estudiante2` y guardar.
@@ -40,7 +40,7 @@ EN PANTALLA: entrar como `admin`; abrir Auditoría; abrir la ficha de `estudiant
 Entramos como administrador y abrimos la bitácora. Aquí está todo lo que hicimos: el intento de inyección, los accesos denegados del estudiante, los cinco fallos y el bloqueo de la cuenta, con fecha, usuario y dirección. Nunca se guardan contraseñas. Desde aquí el administrador también puede desbloquear la cuenta.
 
 ## Bloque 8. Revisión de código (6:00 a 6:50) · Sebastián
-EN PANTALLA: terminal con `git log --oneline`, `git diff v1 v2 -- auth.py` y `.venv/bin/pytest`.
+EN PANTALLA: terminal con `git log --oneline`, `git diff v1 f7e6e95 -- auth.py` y `pytest -q`.
 
 Para la revisión de código trabajamos en ciclos, y cada uno quedó en el historial de git. Revisamos la primera versión con Bandit, Semgrep, una revisión manual y veintitrés pruebas automáticas. Encontramos ocho debilidades. Las herramientas detectaron solo dos; las más graves, como la falta de autorización, salieron de la revisión manual. Aquí se ve una corrección: la consulta concatenada pasa a ser parametrizada. Hoy las veintitrés pruebas pasan y las herramientas no reportan hallazgos.
 

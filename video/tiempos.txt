@@ -1,0 +1,10 @@
+0:00  1. Presentacion
+0:34  2. Arquitectura
+1:30  3. Funcionamiento por rol
+2:45  4. Acceso no autorizado
+3:40  5. Entradas maliciosas
+4:40  6. Sesiones
+5:20  7. Auditoria
+6:00  8. Revision de codigo
+6:50  9. Cierre
+7:15  FIN
