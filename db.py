@@ -1,10 +1,11 @@
 """Acceso a la base de datos SQLite."""
-import hashlib
 import json
 import os
 import sqlite3
 
 from flask import current_app, g
+
+from claves import hash_clave
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -20,10 +21,6 @@ def cerrar_db(e=None):
     con = g.pop("db", None)
     if con is not None:
         con.close()
-
-
-def hash_clave(clave):
-    return hashlib.sha256(clave.encode()).hexdigest()
 
 
 def init_db():

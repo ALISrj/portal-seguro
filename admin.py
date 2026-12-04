@@ -2,7 +2,8 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from auth import login_requerido
-from db import get_db, hash_clave
+from claves import hash_clave
+from db import get_db
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 

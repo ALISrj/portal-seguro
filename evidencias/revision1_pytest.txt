@@ -1,0 +1,52 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/alisrj/Library/Application Support/Claude/scratch-workspaces/670f5511-e3aa-4f6f-8090-2dd46519a721/bcc3058d-4d32-43a1-9465-45aab82fcec3/scratch-2026-12-03-779446/portal-seguro/.venv/bin/python
+rootdir: /Users/alisrj/Library/Application Support/Claude/scratch-workspaces/670f5511-e3aa-4f6f-8090-2dd46519a721/bcc3058d-4d32-43a1-9465-45aab82fcec3/scratch-2026-12-03-779446/portal-seguro
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 23 items
+
+tests/test_seguridad.py::test_cp1_login_con_credenciales_validas PASSED  [  4%]
+tests/test_seguridad.py::test_cp2_rechaza_clave_invalida PASSED          [  8%]
+tests/test_seguridad.py::test_cp2_mensaje_no_revela_si_el_usuario_existe FAILED [ 13%]
+tests/test_seguridad.py::test_cp2_bloqueo_tras_cinco_intentos_fallidos FAILED [ 17%]
+tests/test_seguridad.py::test_cp3_estudiante_no_ve_gestion_de_usuarios FAILED [ 21%]
+tests/test_seguridad.py::test_cp3_estudiante_no_puede_crear_ni_elevar_usuarios FAILED [ 26%]
+tests/test_seguridad.py::test_cp3_estudiante_no_accede_al_sistema_de_notas FAILED [ 30%]
+tests/test_seguridad.py::test_cp3_no_se_puede_ver_ni_modificar_el_perfil_de_otro FAILED [ 34%]
+tests/test_seguridad.py::test_cp3_docente_si_accede_a_notas_pero_no_a_usuarios FAILED [ 39%]
+tests/test_seguridad.py::test_cp4_inyeccion_sql_en_login_no_concede_acceso FAILED [ 43%]
+tests/test_seguridad.py::test_cp4_inyeccion_sql_en_busqueda_no_filtra_hashes FAILED [ 47%]
+tests/test_seguridad.py::test_cp4_formulario_de_usuario_rechaza_datos_invalidos FAILED [ 52%]
+tests/test_seguridad.py::test_cp4_cadenas_especiales_se_muestran_escapadas PASSED [ 56%]
+tests/test_seguridad.py::test_cp4_nota_fuera_de_rango_se_rechaza FAILED  [ 60%]
+tests/test_seguridad.py::test_cp4_peticion_sin_token_csrf_se_rechaza FAILED [ 65%]
+tests/test_seguridad.py::test_cp5_sin_sesion_no_hay_acceso PASSED        [ 69%]
+tests/test_seguridad.py::test_cp5_tras_cerrar_sesion_no_hay_acceso PASSED [ 73%]
+tests/test_seguridad.py::test_cp5_cookie_copiada_no_sirve_tras_cerrar_sesion FAILED [ 78%]
+tests/test_seguridad.py::test_cp5_cookie_de_sesion_protegida FAILED      [ 82%]
+tests/test_seguridad.py::test_cp5_cuenta_desactivada_pierde_la_sesion_abierta FAILED [ 86%]
+tests/test_seguridad.py::test_cp6_claves_almacenadas_con_hash_y_sal FAILED [ 91%]
+tests/test_seguridad.py::test_cp6_los_errores_no_exponen_detalles_internos FAILED [ 95%]
+tests/test_seguridad.py::test_cp7_se_registran_accesos_y_denegaciones FAILED [100%]
+
+=========================== short test summary info ============================
+FAILED tests/test_seguridad.py::test_cp2_mensaje_no_revela_si_el_usuario_existe
+FAILED tests/test_seguridad.py::test_cp2_bloqueo_tras_cinco_intentos_fallidos
+FAILED tests/test_seguridad.py::test_cp3_estudiante_no_ve_gestion_de_usuarios
+FAILED tests/test_seguridad.py::test_cp3_estudiante_no_puede_crear_ni_elevar_usuarios
+FAILED tests/test_seguridad.py::test_cp3_estudiante_no_accede_al_sistema_de_notas
+FAILED tests/test_seguridad.py::test_cp3_no_se_puede_ver_ni_modificar_el_perfil_de_otro
+FAILED tests/test_seguridad.py::test_cp3_docente_si_accede_a_notas_pero_no_a_usuarios
+FAILED tests/test_seguridad.py::test_cp4_inyeccion_sql_en_login_no_concede_acceso
+FAILED tests/test_seguridad.py::test_cp4_inyeccion_sql_en_busqueda_no_filtra_hashes
+FAILED tests/test_seguridad.py::test_cp4_formulario_de_usuario_rechaza_datos_invalidos
+FAILED tests/test_seguridad.py::test_cp4_nota_fuera_de_rango_se_rechaza - Ass...
+FAILED tests/test_seguridad.py::test_cp4_peticion_sin_token_csrf_se_rechaza
+FAILED tests/test_seguridad.py::test_cp5_cookie_copiada_no_sirve_tras_cerrar_sesion
+FAILED tests/test_seguridad.py::test_cp5_cookie_de_sesion_protegida - Asserti...
+FAILED tests/test_seguridad.py::test_cp5_cuenta_desactivada_pierde_la_sesion_abierta
+FAILED tests/test_seguridad.py::test_cp6_claves_almacenadas_con_hash_y_sal - ...
+FAILED tests/test_seguridad.py::test_cp6_los_errores_no_exponen_detalles_internos
+FAILED tests/test_seguridad.py::test_cp7_se_registran_accesos_y_denegaciones
+========================= 18 failed, 5 passed in 0.15s =========================

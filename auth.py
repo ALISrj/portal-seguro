@@ -3,7 +3,8 @@ from functools import wraps
 
 from flask import Blueprint, redirect, render_template, request, session, url_for
 
-from db import get_db, hash_clave
+from claves import verificar_clave
+from db import get_db
 
 bp = Blueprint("auth", __name__)
 
@@ -28,9 +29,8 @@ def login():
         if not existe:
             error = "El usuario no existe"
         else:
-            sql = "SELECT * FROM usuarios WHERE usuario = ? AND clave = ?"
-            fila = con.execute(sql, (usuario, hash_clave(clave))).fetchone()
-            if fila is None:
+            fila = con.execute("SELECT * FROM usuarios WHERE usuario = ?", (usuario,)).fetchone()
+            if not verificar_clave(fila["clave"], clave):
                 error = "Contraseña incorrecta"
             elif not fila["activo"]:
                 error = "La cuenta esta desactivada"
