@@ -4,11 +4,12 @@
 <div class="tarjeta estrecha">
   <h1>Iniciar sesión</h1>
   {% if error %}<div class="error">{{ error }}</div>{% endif %}
-  <form method="post">
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="usuario">Usuario</label>
-    <input type="text" id="usuario" name="usuario" autofocus>
+    <input type="text" id="usuario" name="usuario" maxlength="30" required autofocus>
     <label for="clave">Contraseña</label>
-    <input type="password" id="clave" name="clave">
+    <input type="password" id="clave" name="clave" maxlength="128" required>
     <button type="submit">Ingresar</button>
   </form>
 </div>

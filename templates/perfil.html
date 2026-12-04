@@ -12,9 +12,15 @@
 <div class="tarjeta">
   <h2>Cambiar contraseña</h2>
   {% for e in errores %}<div class="error">{{ e }}</div>{% endfor %}
-  <form method="post" action="{{ url_for('recursos.cambiar_clave', uid=u.id) }}">
+  <p class="tenue">Mínimo 10 caracteres, con mayúsculas, minúsculas, números y un símbolo.</p>
+  <form method="post" action="{{ url_for('recursos.cambiar_clave') }}" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="actual">Contraseña actual</label>
+    <input type="password" id="actual" name="actual" maxlength="128" required>
     <label for="nueva">Nueva contraseña</label>
-    <input type="password" id="nueva" name="nueva">
+    <input type="password" id="nueva" name="nueva" maxlength="128" required>
+    <label for="confirmar">Confirmar nueva contraseña</label>
+    <input type="password" id="confirmar" name="confirmar" maxlength="128" required>
     <button type="submit">Cambiar</button>
   </form>
 </div>

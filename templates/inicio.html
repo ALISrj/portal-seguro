@@ -6,7 +6,8 @@
   <ul>
     <li><a href="{{ url_for('recursos.portal') }}">Portal académico</a></li>
     {% if actual.rol == 'docente' %}<li><a href="{{ url_for('recursos.notas') }}">Sistema administrativo (notas)</a></li>{% endif %}
-    {% if actual.rol == 'administrador' %}<li><a href="{{ url_for('admin.usuarios') }}">Gestión de usuarios</a></li>{% endif %}
+    {% if actual.rol == 'administrador' %}<li><a href="{{ url_for('admin.usuarios') }}">Gestión de usuarios</a></li>
+    <li><a href="{{ url_for('admin.auditoria') }}">Bitácora de auditoría</a></li>{% endif %}
     <li><a href="{{ url_for('recursos.perfil') }}">Mi perfil</a></li>
   </ul>
 </div>

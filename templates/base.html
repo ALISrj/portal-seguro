@@ -13,13 +13,15 @@
     <a href="{{ url_for('inicio') }}">Inicio</a>
     <a href="{{ url_for('recursos.portal') }}">Portal académico</a>
     {% if actual.rol == 'docente' %}<a href="{{ url_for('recursos.notas') }}">Sistema administrativo</a>{% endif %}
-    {% if actual.rol == 'administrador' %}<a href="{{ url_for('admin.usuarios') }}">Usuarios</a>{% endif %}
+    {% if actual.rol == 'administrador' %}<a href="{{ url_for('admin.usuarios') }}">Usuarios</a>
+    <a href="{{ url_for('admin.auditoria') }}">Auditoría</a>{% endif %}
     <a href="{{ url_for('recursos.perfil') }}">Mi perfil</a>
   {% endif %}
   </nav>
   {% if actual %}
   <span class="quien">{{ actual.nombre }} <span class="etiqueta">{{ actual.rol }}</span>
-    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+    <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="enlace">Cerrar sesión</button></form>
   </span>
   {% endif %}
 </header>

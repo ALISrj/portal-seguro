@@ -3,23 +3,26 @@
 <div class="tarjeta" style="max-width:520px">
   <h1>{% if u %}Editar usuario{% else %}Nuevo usuario{% endif %}</h1>
   {% for e in errores %}<div class="error">{{ e }}</div>{% endfor %}
-  <form method="post">
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="usuario">Usuario</label>
-    <input type="text" id="usuario" name="usuario" value="{{ u.usuario if u else form.usuario|default('') }}" {% if u %}disabled{% endif %}>
+    <input type="text" id="usuario" name="usuario" value="{{ u.usuario if u else form.usuario|default('') }}" maxlength="30" {% if u %}disabled{% endif %}>
     <label for="nombre">Nombre</label>
-    <input type="text" id="nombre" name="nombre" value="{{ u.nombre if u else form.nombre|default('') }}">
+    <input type="text" id="nombre" name="nombre" value="{{ form.nombre|default(u.nombre if u else '') }}" maxlength="60">
     <label for="correo">Correo</label>
-    <input type="text" id="correo" name="correo" value="{{ u.correo if u else form.correo|default('') }}">
+    <input type="text" id="correo" name="correo" value="{{ form.correo|default(u.correo if u else '') }}" maxlength="254">
     {% if not u %}
     <label for="clave">Contraseña inicial</label>
-    <input type="password" id="clave" name="clave">
+    <input type="password" id="clave" name="clave" maxlength="128">
+    <p class="tenue">Mínimo 10 caracteres, con mayúsculas, minúsculas, números y un símbolo.</p>
     {% endif %}
     <label for="rol">Rol</label>
     <select id="rol" name="rol">
-      {% for r in roles %}<option value="{{ r }}" {% if u and u.rol == r %}selected{% endif %}>{{ r }}</option>{% endfor %}
+      {% for r in roles %}<option value="{{ r }}" {% if form.rol|default(u.rol if u else 'estudiante') == r %}selected{% endif %}>{{ r }}</option>{% endfor %}
     </select>
     {% if u %}
     <label><input type="checkbox" name="activo" {% if u.activo %}checked{% endif %}> Cuenta activa</label>
+    <p class="tenue">Guardar también desbloquea la cuenta si estaba bloqueada por intentos fallidos.</p>
     {% endif %}
     <button type="submit">Guardar</button>
     <a href="{{ url_for('admin.usuarios') }}" style="margin-left:12px">Cancelar</a>

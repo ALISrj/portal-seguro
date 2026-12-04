@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="tarjeta">
+  <h1>Bitácora de auditoría</h1>
+  <p class="tenue">Últimos 200 eventos de seguridad. Nunca se registran contraseñas ni tokens.</p>
+  <table>
+    <tr><th>Fecha</th><th>Usuario</th><th>IP</th><th>Evento</th><th>Resultado</th><th>Detalle</th></tr>
+    {% for e in eventos %}
+    <tr>
+      <td>{{ e.fecha }}</td><td>{{ e.usuario }}</td><td>{{ e.ip }}</td><td>{{ e.evento }}</td>
+      <td><span class="{{ 'ok' if e.resultado == 'PERMITIDO' else 'mal' }}">{{ e.resultado }}</span></td>
+      <td>{{ e.detalle }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

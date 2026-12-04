@@ -3,17 +3,18 @@
 <div class="tarjeta">
   <h1>Gestión de usuarios</h1>
   <form method="get" class="fila">
-    <input type="text" name="q" value="{{ q }}" placeholder="Buscar por usuario o nombre">
+    <input type="text" name="q" maxlength="50" value="{{ q }}" placeholder="Buscar por usuario o nombre">
     <button type="submit">Buscar</button>
     <a class="boton" style="margin-top:0" href="{{ url_for('admin.nuevo') }}">Nuevo usuario</a>
   </form>
+  {% for e in errores %}<div class="error">{{ e }}</div>{% endfor %}
   {% if q %}<p class="tenue">Resultados para: {{ q }}</p>{% endif %}
   <table>
     <tr><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr>
     {% for u in usuarios %}
     <tr>
       <td>{{ u.usuario }}</td><td>{{ u.nombre }}</td><td>{{ u.correo }}</td><td>{{ u.rol }}</td>
-      <td>{% if u.activo %}<span class="ok">Activo</span>{% else %}<span class="mal">Inactivo</span>{% endif %}</td>
+      <td>{% if u.bloqueado %}<span class="mal">Bloqueado</span>{% elif u.activo %}<span class="ok">Activo</span>{% else %}<span class="mal">Inactivo</span>{% endif %}</td>
       <td><a href="{{ url_for('admin.editar', uid=u.id) }}">Editar</a></td>
     </tr>
     {% endfor %}

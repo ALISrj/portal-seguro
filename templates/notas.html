@@ -3,7 +3,7 @@
 <div class="tarjeta">
   <h1>Sistema administrativo: notas</h1>
   <p class="tenue">Recurso exclusivo para docentes.</p>
-  {% for e in errores|default([]) %}<div class="error">{{ e }}</div>{% endfor %}
+  {% for e in errores %}<div class="error">{{ e }}</div>{% endfor %}
   <table>
     <tr><th>Estudiante</th><th>Materia</th><th>Nota</th></tr>
     {% for n in notas %}
@@ -11,7 +11,8 @@
       <td>{{ n.nombre }}</td><td>{{ n.materia }}</td>
       <td>
         <form method="post" action="{{ url_for('recursos.editar_nota', nid=n.id) }}">
-          <input type="text" name="nota" value="{{ n.nota }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="text" name="nota" maxlength="5" value="{{ n.nota }}">
           <button type="submit">Guardar</button>
         </form>
       </td>
