@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe de revisión de código: Portal Académico</title>
+<style>
+  @page { size: A4; margin: 24mm 22mm 22mm 22mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #111; }
+  p { text-align: justify; margin: 0 0 8pt; }
+  h1 { font-size: 15pt; margin: 20pt 0 8pt; page-break-after: avoid; }
+  h2 { font-size: 12pt; margin: 14pt 0 6pt; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 10pt 0 4pt; page-break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9pt; line-height: 1.35; }
+  th, td { border: 1px solid #222; padding: 4pt 6pt; vertical-align: top; text-align: left; }
+  th { font-weight: bold; background: #f0f0f0; }
+  tr { page-break-inside: avoid; }
+  pre { font-family: "Courier New", monospace; font-size: 8pt; line-height: 1.35; border-left: 2.5pt solid #333;
+        background: #f6f6f6; padding: 6pt 8pt; margin: 6pt 0 8pt; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; }
+  pre.mal { border-left-color: #b3261e; } pre.bien { border-left-color: #1e7b34; }
+  code { font-family: "Courier New", monospace; font-size: 9pt; }
+  figure { margin: 8pt 0 12pt; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #999; }
+  figure img.media { max-width: 78%; }
+  figcaption { font-style: italic; font-size: 9pt; margin-top: 3pt; }
+  .portada { text-align: center; page-break-after: always; }
+  .portada .u { font-size: 15pt; font-weight: bold; margin-top: 8mm; }
+  .portada img { width: 30mm; margin: 8mm 0 22mm; }
+  .portada .t { border-top: 1.5pt solid #000; border-bottom: 1.5pt solid #000; padding: 14mm 0 12mm; }
+  .portada .t b { font-size: 18pt; display: block; margin-bottom: 4mm; line-height: 1.25; }
+  .portada .t span { font-size: 11.5pt; }
+  .portada .d { margin-top: 18mm; font-size: 11pt; line-height: 1.7; }
+  .portada .d b { display: block; margin-top: 6mm; }
+  .portada .f { margin-top: 20mm; font-size: 11pt; line-height: 1.6; }
+  .indice { page-break-after: always; }
+  .indice li { list-style: none; margin: 2pt 0; } .indice ul { padding-left: 0; } .indice ul ul { padding-left: 14pt; }
+  .ref p { padding-left: 28pt; text-indent: -28pt; text-align: left; }
+  .caso { page-break-inside: avoid; }
+  .ok { color: #1e7b34; font-weight: bold; }
+  svg text { font-family: Arial, Helvetica, sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="portada">
+  <div class="u">UNIVERSIDAD TÉCNICA PARTICULAR DE LOJA</div>
+  <img src="logo_utpl.png" alt="UTPL">
+  <div class="t">
+    <b>Aplicación con mecanismos de control de acceso y revisión de código seguro</b>
+    <span>Informe de revisión de código del Portal Académico: arquitectura, hallazgos, correcciones y pruebas de seguridad</span>
+  </div>
+  <div class="d">
+    <b>Asignatura</b>Seguridad de la Información
+    <b>Integrantes (Paralelo A, Grupo 4)</b>Alex Israel Ramírez Jiménez<br>Sebastián Alejandro Calderón Bonilla
+  </div>
+  <div class="f">Loja, Ecuador<br>Diciembre de 2026</div>
+</div>
+
+<div class="indice">
+<h1>Índice</h1>
+<ul>
+  <li>1. Descripción de la aplicación</li>
+  <li>2. Arquitectura del sistema
+    <ul><li>2.1 Diagrama de componentes</li><li>2.2 Componentes</li><li>2.3 Mecanismos de seguridad implementados</li></ul></li>
+  <li>3. Requisitos de seguridad
+    <ul><li>3.1 Requisitos y controles</li><li>3.2 Matriz de control de acceso</li><li>3.3 Lista de verificación</li></ul></li>
+  <li>4. Revisión de código
+    <ul><li>4.1 Método y ciclos de revisión-corrección</li><li>4.2 Resumen de hallazgos</li><li>4.3 H1. Inyección SQL</li><li>4.4 H2. Almacenamiento débil de contraseñas</li><li>4.5 H3. Pérdida de control de acceso</li><li>4.6 H4. Sesiones que no se invalidan</li><li>4.7 Hallazgos H5 a H8</li><li>4.8 Resultados de las herramientas</li></ul></li>
+  <li>5. Pruebas de seguridad
+    <ul><li>5.1 CP1. Autenticación correcta</li><li>5.2 CP2. Autenticación incorrecta</li><li>5.3 CP3. Acceso no autorizado</li><li>5.4 CP4. Validación de entradas</li><li>5.5 CP5. Gestión de sesiones</li><li>5.6 Pruebas complementarias y ejecución automatizada</li></ul></li>
+  <li>6. Conclusiones</li>
+  <li>7. Referencias</li>
+  <li>Anexo. Ejecución de la aplicación y de las pruebas</li>
+</ul>
+</div>
+
+<h1>1. Descripción de la aplicación</h1>
+<p>El Portal Académico es una aplicación web para la gestión de usuarios y el control de acceso a los recursos de una institución educativa. Retoma el escenario de la práctica de políticas de acceso basadas en roles, en la que el control se aplicaba en el firewall según la dirección IP de origen, y traslada ese control a la capa de aplicación, donde la identidad se establece con credenciales y no con un dato que el usuario puede modificar.</p>
+<p>La aplicación se desarrolló en Python 3.12 con el microframework Flask 3.1, plantillas Jinja2 y una base de datos relacional SQLite. No utiliza extensiones de seguridad de terceros: los controles se implementaron de forma explícita para que puedan revisarse en el código fuente.</p>
+<table>
+  <tr><th style="width:22%">Módulo funcional</th><th>Funcionalidad</th><th style="width:22%">Roles con acceso</th></tr>
+  <tr><td>Autenticación</td><td>Inicio y cierre de sesión, bloqueo temporal por intentos fallidos.</td><td>Público (inicio de sesión)</td></tr>
+  <tr><td>Portal académico</td><td>Anuncios generales. El estudiante consulta únicamente sus propias notas.</td><td>Administrador, docente, estudiante</td></tr>
+  <tr><td>Sistema administrativo</td><td>Consulta y modificación de las notas de todos los estudiantes.</td><td>Docente</td></tr>
+  <tr><td>Gestión de usuarios</td><td>Búsqueda, alta, edición, cambio de rol, activación, desactivación y desbloqueo de cuentas.</td><td>Administrador</td></tr>
+  <tr><td>Bitácora de auditoría</td><td>Consulta de los eventos de seguridad registrados.</td><td>Administrador</td></tr>
+  <tr><td>Perfil</td><td>Consulta de los datos propios y cambio de contraseña.</td><td>Administrador, docente, estudiante</td></tr>
+</table>
+<p>La separación entre el administrador, que gestiona cuentas pero no modifica notas, y el docente, que modifica notas pero no gestiona cuentas, aplica el principio de separación de funciones.</p>
+
+<h1>2. Arquitectura del sistema</h1>
+<h2>2.1 Diagrama de componentes</h2>
+<figure>
+<svg viewBox="0 0 720 470" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="11">
+  <defs><marker id="f" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#222"/></marker></defs>
+  <rect x="10" y="150" width="110" height="70" fill="#fff" stroke="#222"/>
+  <text x="65" y="178" text-anchor="middle" font-weight="bold">Navegador</text>
+  <text x="65" y="194" text-anchor="middle" font-size="9.5">HTML + CSS</text>
+  <text x="65" y="207" text-anchor="middle" font-size="9.5">cookie de sesión</text>
+  <rect x="150" y="10" width="560" height="350" fill="#fafafa" stroke="#222" stroke-dasharray="5 3"/>
+  <text x="160" y="27" font-weight="bold">Aplicación Flask (app.py)</text>
+  <rect x="165" y="40" width="150" height="295" fill="#eef2f7" stroke="#222"/>
+  <text x="240" y="58" text-anchor="middle" font-weight="bold">seguridad.py</text>
+  <text x="240" y="72" text-anchor="middle" font-size="9.5">punto único de control</text>
+  <text x="240" y="84" text-anchor="middle" font-size="9.5">(antes de cada petición)</text>
+  <rect x="177" y="96" width="126" height="40" fill="#fff" stroke="#222"/><text x="240" y="113" text-anchor="middle">1. Autenticación</text><text x="240" y="127" text-anchor="middle" font-size="9">sesión válida en servidor</text>
+  <rect x="177" y="146" width="126" height="40" fill="#fff" stroke="#222"/><text x="240" y="163" text-anchor="middle">2. Autorización RBAC</text><text x="240" y="177" text-anchor="middle" font-size="9">denegación por defecto</text>
+  <rect x="177" y="196" width="126" height="40" fill="#fff" stroke="#222"/><text x="240" y="213" text-anchor="middle">3. Anti-CSRF</text><text x="240" y="227" text-anchor="middle" font-size="9">token en cada POST</text>
+  <rect x="177" y="250" width="126" height="34" fill="#fff" stroke="#222"/><text x="240" y="271" text-anchor="middle">Validación de entradas</text>
+  <rect x="177" y="292" width="126" height="34" fill="#fff" stroke="#222"/><text x="240" y="313" text-anchor="middle">Registro de auditoría</text>
+  <rect x="350" y="40" width="150" height="50" fill="#fff" stroke="#222"/><text x="425" y="60" text-anchor="middle" font-weight="bold">auth.py</text><text x="425" y="76" text-anchor="middle" font-size="9.5">inicio y cierre de sesión</text>
+  <rect x="350" y="105" width="150" height="50" fill="#fff" stroke="#222"/><text x="425" y="125" text-anchor="middle" font-weight="bold">admin.py</text><text x="425" y="141" text-anchor="middle" font-size="9.5">usuarios y auditoría</text>
+  <rect x="350" y="170" width="150" height="50" fill="#fff" stroke="#222"/><text x="425" y="190" text-anchor="middle" font-weight="bold">recursos.py</text><text x="425" y="206" text-anchor="middle" font-size="9.5">portal, notas y perfil</text>
+  <rect x="350" y="250" width="150" height="76" fill="#fff" stroke="#222"/><text x="425" y="270" text-anchor="middle" font-weight="bold">Plantillas Jinja2</text><text x="425" y="286" text-anchor="middle" font-size="9.5">escape automático de HTML</text><text x="425" y="300" text-anchor="middle" font-size="9.5">cabeceras de seguridad</text><text x="425" y="314" text-anchor="middle" font-size="9.5">errores genéricos</text>
+  <rect x="540" y="60" width="155" height="56" fill="#fff" stroke="#222"/><text x="617" y="80" text-anchor="middle" font-weight="bold">claves.py</text><text x="617" y="96" text-anchor="middle" font-size="9.5">hash scrypt con sal</text><text x="617" y="108" text-anchor="middle" font-size="9.5">política de contraseñas</text>
+  <rect x="540" y="160" width="155" height="56" fill="#fff" stroke="#222"/><text x="617" y="180" text-anchor="middle" font-weight="bold">db.py</text><text x="617" y="196" text-anchor="middle" font-size="9.5">conexión SQLite</text><text x="617" y="208" text-anchor="middle" font-size="9.5">consultas parametrizadas</text>
+  <path d="M540,395 v50 a78,10 0 0 0 155,0 v-50 a78,10 0 0 0 -155,0 a78,10 0 0 0 155,0" fill="#fff" stroke="#222"/>
+  <text x="617" y="418" text-anchor="middle" font-weight="bold">SQLite (portal.db)</text><text x="617" y="433" text-anchor="middle" font-size="9.5">usuarios · notas</text><text x="617" y="446" text-anchor="middle" font-size="9.5">sesiones · auditoria</text>
+  <line x1="120" y1="175" x2="163" y2="175" stroke="#222" marker-end="url(#f)"/><text x="141" y="168" text-anchor="middle" font-size="9">HTTP</text>
+  <line x1="350" y1="300" x2="317" y2="300" stroke="#222" stroke-dasharray="3 2"/><path d="M165,345 H65 V222" fill="none" stroke="#222" stroke-dasharray="3 2" marker-end="url(#f)"/><text x="110" y="340" text-anchor="middle" font-size="9">respuesta</text>
+  <line x1="315" y1="65" x2="348" y2="65" stroke="#222" marker-end="url(#f)"/><line x1="315" y1="130" x2="348" y2="130" stroke="#222" marker-end="url(#f)"/><line x1="315" y1="195" x2="348" y2="195" stroke="#222" marker-end="url(#f)"/>
+  <line x1="500" y1="70" x2="538" y2="82" stroke="#222" marker-end="url(#f)"/><line x1="500" y1="130" x2="538" y2="175" stroke="#222" marker-end="url(#f)"/><line x1="500" y1="195" x2="538" y2="190" stroke="#222" marker-end="url(#f)"/>
+  <line x1="617" y1="216" x2="617" y2="383" stroke="#222" marker-end="url(#f)"/><text x="622" y="375" font-size="9">SQL con parámetros</text>
+</svg>
+<figcaption>Figura 1. Diagrama de componentes del Portal Académico.</figcaption>
+</figure>
+
+<h2>2.2 Componentes</h2>
+<table>
+  <tr><th style="width:20%">Componente</th><th>Responsabilidad</th></tr>
+  <tr><td><code>app.py</code></td><td>Crea la aplicación, carga la configuración segura (clave de firma, atributos de la cookie, tamaño máximo de petición), registra el punto único de control, añade las cabeceras de seguridad y maneja los errores con mensajes genéricos.</td></tr>
+  <tr><td><code>seguridad.py</code></td><td>Concentra los controles transversales: sesiones del lado del servidor, tabla de permisos RBAC, verificación anti-CSRF, validación de entradas por lista blanca y registro de auditoría.</td></tr>
+  <tr><td><code>claves.py</code></td><td>Calcula y verifica el hash de las contraseñas y aplica la política de complejidad.</td></tr>
+  <tr><td><code>auth.py</code></td><td>Inicio de sesión con bloqueo por intentos fallidos y cierre de sesión.</td></tr>
+  <tr><td><code>admin.py</code></td><td>Gestión de usuarios y consulta de la bitácora.</td></tr>
+  <tr><td><code>recursos.py</code></td><td>Portal académico, sistema de notas y perfil del usuario.</td></tr>
+  <tr><td><code>db.py</code> y <code>schema.sql</code></td><td>Conexión a SQLite, creación del esquema con restricciones <code>CHECK</code> y carga de las cuentas de prueba.</td></tr>
+  <tr><td><code>templates/</code></td><td>Vistas HTML con escape automático; cada formulario incluye el token anti-CSRF.</td></tr>
+</table>
+
+<h2>2.3 Mecanismos de seguridad implementados</h2>
+<p><b>Mediación completa.</b> La función <code>control_de_acceso</code> se registra con <code>before_request</code> y se ejecuta antes de todas las peticiones. Aplica en orden tres verificaciones: autenticación, autorización y anti-CSRF. Las vistas no contienen comprobaciones de rol, por lo que no es posible olvidar una.</p>
+<p><b>Denegación por defecto.</b> La política RBAC es una tabla que asocia cada vista con los roles permitidos. Una vista que no figura en la tabla queda denegada para todos los roles, de modo que agregar una ruta nueva sin declarar sus permisos produce un error 403 y no una exposición.</p>
+<p><b>Sesiones en el servidor.</b> La cookie contiene únicamente un token aleatorio de 256 bits. El servidor guarda el hash SHA-256 de ese token en la tabla <code>sesiones</code> y consulta el rol en la base en cada petición. La sesión expira a los 15 minutos de inactividad y a las 8 horas de creada, y se elimina al cerrar sesión, al cambiar el rol o al desactivar la cuenta.</p>
+<p><b>Protección de credenciales.</b> Las contraseñas se almacenan con scrypt y una sal aleatoria por usuario. La política exige entre 10 y 128 caracteres con mayúsculas, minúsculas, números y un símbolo.</p>
+<p><b>Defensa en profundidad.</b> Además de la validación en la aplicación, el esquema de la base restringe los valores de rol, estado y nota; las plantillas escapan la salida; y las respuestas incluyen <code>Content-Security-Policy</code>, <code>X-Frame-Options</code>, <code>X-Content-Type-Options</code> y <code>Cache-Control: no-store</code> en las páginas autenticadas.</p>
+
+<h1>3. Requisitos de seguridad</h1>
+<h2>3.1 Requisitos y controles</h2>
+<table>
+  <tr><th style="width:9%">ID</th><th style="width:27%">Requisito</th><th>Control desarrollado</th><th style="width:27%">Ubicación</th></tr>
+  <tr><td style="white-space:nowrap">RS-01</td><td>Solo los usuarios registrados y activos acceden al sistema.</td><td>Verificación de credenciales contra el hash almacenado; mensaje único de error; tiempo de respuesta uniforme para usuarios inexistentes.</td><td><code>auth.autenticar</code></td></tr>
+  <tr><td style="white-space:nowrap">RS-02</td><td>Las contraseñas no deben poder recuperarse si se filtra la base.</td><td>Hash scrypt con sal por usuario; política de complejidad.</td><td><code>claves.py</code></td></tr>
+  <tr><td style="white-space:nowrap">RS-03</td><td>Limitar los ataques de fuerza bruta.</td><td>Bloqueo de la cuenta durante 15 minutos tras 5 intentos fallidos; evento de alerta en la bitácora.</td><td><code>auth.autenticar</code></td></tr>
+  <tr><td style="white-space:nowrap">RS-04</td><td>Cada usuario accede solo a las funciones de su rol.</td><td>Tabla <code>PERMISOS</code> con denegación por defecto, evaluada en el servidor antes de cada petición.</td><td><code>seguridad.control_de_acceso</code></td></tr>
+  <tr><td style="white-space:nowrap">RS-05</td><td>Un usuario no accede a datos de otro usuario.</td><td>El identificador del usuario se toma de la sesión del servidor y nunca de la URL o del formulario.</td><td><code>recursos.py</code></td></tr>
+  <tr><td style="white-space:nowrap">RS-06</td><td>Los datos de entrada se validan antes de procesarse.</td><td>Validación por lista blanca con expresiones regulares, longitudes máximas y rangos; restricciones <code>CHECK</code> en la base.</td><td><code>seguridad.validar_*</code>, <code>schema.sql</code></td></tr>
+  <tr><td style="white-space:nowrap">RS-07</td><td>Prevenir la inyección SQL.</td><td>Todas las consultas usan marcadores <code>?</code>; ningún texto del usuario se concatena en una sentencia.</td><td>Todos los módulos</td></tr>
+  <tr><td style="white-space:nowrap">RS-08</td><td>Prevenir XSS y la falsificación de peticiones.</td><td>Escape automático de Jinja2, política CSP sin scripts en línea y token anti-CSRF en todos los formularios.</td><td><code>templates/</code>, <code>seguridad.py</code></td></tr>
+  <tr><td style="white-space:nowrap">RS-09</td><td>Las sesiones se invalidan al cerrar sesión.</td><td>Sesión en tabla del servidor que se elimina en el cierre; cookie <code>HttpOnly</code> y <code>SameSite=Lax</code>; expiración por inactividad.</td><td><code>seguridad.py</code></td></tr>
+  <tr><td style="white-space:nowrap">RS-10</td><td>No exponer contraseñas ni datos sensibles.</td><td>La columna de la clave no se selecciona en los listados; errores genéricos; la clave de firma no está en el código; modo de depuración desactivado.</td><td><code>app.py</code>, <code>admin.py</code></td></tr>
+  <tr><td style="white-space:nowrap">RS-11</td><td>Registrar los accesos y las acciones relevantes.</td><td>Tabla <code>auditoria</code> con fecha, usuario, IP, evento, resultado y detalle; nunca almacena contraseñas ni tokens.</td><td><code>seguridad.auditar</code></td></tr>
+</table>
+
+<h2>3.2 Matriz de control de acceso</h2>
+<table>
+  <tr><th>Recurso</th><th>Administrador</th><th>Docente</th><th>Estudiante</th><th>Sin sesión</th></tr>
+  <tr><td>Portal académico (<code>/portal</code>)</td><td>Permitir</td><td>Permitir</td><td>Permitir (solo sus notas)</td><td>Redirigir al login</td></tr>
+  <tr><td>Sistema administrativo (<code>/notas</code>)</td><td>Denegar</td><td>Permitir</td><td>Denegar</td><td>Redirigir al login</td></tr>
+  <tr><td>Gestión de usuarios (<code>/admin/usuarios</code>)</td><td>Permitir</td><td>Denegar</td><td>Denegar</td><td>Redirigir al login</td></tr>
+  <tr><td>Bitácora (<code>/admin/auditoria</code>)</td><td>Permitir</td><td>Denegar</td><td>Denegar</td><td>Redirigir al login</td></tr>
+  <tr><td>Perfil propio (<code>/perfil</code>)</td><td>Permitir</td><td>Permitir</td><td>Permitir</td><td>Redirigir al login</td></tr>
+</table>
+
+<h2>3.3 Lista de verificación</h2>
+<table>
+  <tr><th style="width:20%">Aspecto</th><th style="width:34%">Verificación</th><th style="width:9%">Versión 1</th><th style="width:9%">Versión 2</th><th>Evidencia</th></tr>
+  <tr><td>Autenticación</td><td>¿Se verifican correctamente las credenciales y se protegen las contraseñas?</td><td>No</td><td class="ok">Sí</td><td>CP1, CP2 y CP6</td></tr>
+  <tr><td>Autorización</td><td>¿Se impide que un usuario acceda a funciones de otro rol?</td><td>No</td><td class="ok">Sí</td><td>CP3</td></tr>
+  <tr><td>Validación de entradas</td><td>¿Se comprueban los datos ingresados antes de procesarlos?</td><td>No</td><td class="ok">Sí</td><td>CP4</td></tr>
+  <tr><td>Inyección SQL</td><td>¿Se utilizan consultas parametrizadas?</td><td>Parcial</td><td class="ok">Sí</td><td>CP4; Bandit y Semgrep sin hallazgos</td></tr>
+  <tr><td>Gestión de sesiones</td><td>¿Se invalidan las sesiones al cerrar sesión?</td><td>No</td><td class="ok">Sí</td><td>CP5</td></tr>
+  <tr><td>Protección de información</td><td>¿Se evita exponer contraseñas y datos sensibles?</td><td>No</td><td class="ok">Sí</td><td>CP4 y CP6</td></tr>
+  <tr><td>Registro de eventos</td><td>¿Se registran los intentos de acceso y las acciones relevantes?</td><td>No</td><td class="ok">Sí</td><td>CP7 y Figura 16</td></tr>
+</table>
+
+<h1>4. Revisión de código</h1>
+<h2>4.1 Método y ciclos de revisión-corrección</h2>
+<p>La revisión combinó tres técnicas: análisis estático con Bandit 1.9.4 y Semgrep 1.188.0 (reglas <code>p/flask</code>, <code>p/python</code> y <code>p/owasp-top-ten</code>), revisión manual del código con la lista de verificación del apartado 3.3, y una batería de 23 pruebas automatizadas con pytest que intentan explotar cada debilidad. Los hallazgos se clasificaron según OWASP Top 10:2025 y CWE. Cada etapa quedó registrada en el historial de git del proyecto.</p>
+<table>
+  <tr><th style="width:15%">Etapa</th><th style="width:14%">Commit</th><th>Actividad</th><th style="width:17%">Pruebas (fallan / pasan)</th><th style="width:17%">Bandit / Semgrep</th></tr>
+  <tr><td>Versión 1</td><td><code>6b10290</code> (v1)</td><td>Primera versión funcional.</td><td>—</td><td>—</td></tr>
+  <tr><td>Revisión 1</td><td>—</td><td>Análisis estático, revisión manual y ejecución de las pruebas sobre la versión 1.</td><td>18 / 5</td><td>5 / 5 hallazgos</td></tr>
+  <tr><td>Corrección 1</td><td><code>f7e6e95</code></td><td>H1: consultas parametrizadas.</td><td>15 / 8</td><td>—</td></tr>
+  <tr><td>Corrección 2</td><td><code>4c2a173</code></td><td>H2: hash scrypt con sal.</td><td>14 / 9</td><td>—</td></tr>
+  <tr><td>Corrección 3</td><td><code>937463f</code> (v2)</td><td>H3 a H8: control de acceso centralizado, sesiones en servidor, configuración, validación, CSRF, bloqueo y auditoría.</td><td>0 / 23</td><td>—</td></tr>
+  <tr><td>Revisión 2</td><td>—</td><td>Repetición del análisis estático y de las pruebas; revisión de las plantillas frente a la política CSP.</td><td>0 / 23</td><td>0 / 0 hallazgos</td></tr>
+  <tr><td>Corrección 4</td><td><code>fe20082</code></td><td>Estilos en línea trasladados a la hoja de estilos para cumplir la política CSP.</td><td>0 / 23</td><td>0 / 0 hallazgos</td></tr>
+</table>
+
+<h2>4.2 Resumen de hallazgos</h2>
+<table>
+  <tr><th style="width:6%">ID</th><th style="width:27%">Hallazgo en la versión 1</th><th style="width:17%">Clasificación</th><th style="width:9%">Severidad</th><th style="width:16%">Detectado por</th><th>Corrección</th></tr>
+  <tr><td>H1</td><td>Inyección SQL en el inicio de sesión y en la búsqueda de usuarios.</td><td>A05 Inyección<br>CWE-89</td><td>Crítica</td><td>Bandit y Semgrep (login); revisión manual y pruebas (búsqueda)</td><td>Consultas parametrizadas.</td></tr>
+  <tr><td>H2</td><td>Contraseñas con SHA-256 sin sal.</td><td>A04 Fallas criptográficas<br>CWE-916, CWE-759</td><td>Alta</td><td>Revisión manual y pruebas</td><td>scrypt con sal por usuario.</td></tr>
+  <tr><td>H3</td><td>Las rutas de administración no verifican el rol; el perfil acepta el identificador de otro usuario.</td><td>A01 Pérdida de control de acceso<br>CWE-862, CWE-639</td><td>Crítica</td><td>Revisión manual y pruebas</td><td>Tabla de permisos con denegación por defecto; identificador tomado de la sesión.</td></tr>
+  <tr><td>H4</td><td>La sesión vive solo en la cookie: cerrar sesión no la invalida y el rol queda fijado en ella.</td><td>A07 Fallas de autenticación<br>CWE-613</td><td>Alta</td><td>Revisión manual y pruebas</td><td>Sesiones en tabla del servidor.</td></tr>
+  <tr><td>H5</td><td>Clave de firma escrita en el código, modo de depuración activo y escucha en todas las interfaces.</td><td>A02 Configuración incorrecta<br>CWE-798, CWE-489</td><td>Alta</td><td>Bandit y Semgrep</td><td>Clave en variable de entorno o archivo local; depuración desactivada; escucha en 127.0.0.1.</td></tr>
+  <tr><td>H6</td><td>Sin validación de entradas ni protección CSRF; los errores muestran detalles internos.</td><td>A05, A10<br>CWE-20, CWE-352, CWE-209</td><td>Media</td><td>Revisión manual y pruebas</td><td>Validación por lista blanca, token CSRF y errores genéricos.</td></tr>
+  <tr><td>H7</td><td>Intentos de inicio de sesión ilimitados y mensajes que revelan si el usuario existe.</td><td>A07<br>CWE-307, CWE-204</td><td>Media</td><td>Revisión manual y pruebas</td><td>Bloqueo tras 5 intentos y mensaje único.</td></tr>
+  <tr><td>H8</td><td>No se registra ningún evento de seguridad.</td><td>A09 Fallas en el registro<br>CWE-778</td><td>Media</td><td>Revisión manual y pruebas</td><td>Tabla y vista de auditoría.</td></tr>
+</table>
+
+<h2>4.3 H1. Inyección SQL (A05, CWE-89)</h2>
+<p><b>Código vulnerable</b> (<code>auth.py</code> y <code>admin.py</code>, versión 1):</p>
+<pre class="mal">existe = con.execute("SELECT id FROM usuarios WHERE usuario = '%s'" % usuario).fetchone()
+...
+sql = ("SELECT * FROM usuarios WHERE usuario = '" + usuario
+       + "' AND clave = '" + hash_clave(clave) + "'")
+fila = con.execute(sql).fetchone()
+
+# admin.py: búsqueda de usuarios
+if q:
+    sql += " WHERE usuario LIKE '%" + q + "%' OR nombre LIKE '%" + q + "%'"
+filas = con.execute(sql).fetchall()</pre>
+<p><b>Consecuencias.</b> Al ingresar <code>admin'--</code> como usuario, la comilla cierra la cadena y los dos guiones convierten en comentario la comprobación de la contraseña, por lo que el atacante entra como administrador sin conocer la clave (Figura 2). En la búsqueda, un <code>UNION SELECT</code> permite leer cualquier columna de la base, incluidos los hashes de las contraseñas (Figura 3). Se comprometen la confidencialidad y la integridad de toda la información.</p>
+<figure><img class="media" src="../evidencias/capturas/v1_h1_sqli_login.png"><figcaption>Figura 2. Versión 1: inicio de sesión como administrador mediante inyección SQL.</figcaption></figure>
+<figure><img class="media" src="../evidencias/capturas/v1_h1_sqli_union.png"><figcaption>Figura 3. Versión 1: un estudiante obtiene los hashes de todas las cuentas con UNION SELECT.</figcaption></figure>
+<p><b>Corrección</b> (commit <code>f7e6e95</code>). Las sentencias se envían con marcadores y los valores viajan por separado, de modo que nunca se interpretan como SQL:</p>
+<pre class="bien">fila = con.execute("SELECT * FROM usuarios WHERE usuario = ?", (usuario,)).fetchone()
+
+# admin.py: el texto buscado es un parámetro y sus comodines se escapan
+patron = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+filas = get_db().execute(
+    "SELECT id, usuario, nombre, correo, rol, activo, bloqueado_hasta > ? AS bloqueado FROM usuarios "
+    "WHERE usuario LIKE ? ESCAPE '\\' OR nombre LIKE ? ESCAPE '\\' ORDER BY usuario",
+    (time.time(), patron, patron),
+).fetchall()</pre>
+<p>Las herramientas señalaron las dos consultas del inicio de sesión, pero ninguna reportó la búsqueda de <code>admin.py</code>, construida con el operador <code>+=</code>. Esa inyección se encontró en la revisión manual y se confirmó con la prueba <code>test_cp4_inyeccion_sql_en_busqueda_no_filtra_hashes</code>.</p>
+
+<h2>4.4 H2. Almacenamiento débil de contraseñas (A04, CWE-916)</h2>
+<pre class="mal">def hash_clave(clave):
+    return hashlib.sha256(clave.encode()).hexdigest()</pre>
+<p><b>Consecuencias.</b> SHA-256 es una función rápida y sin sal: dos usuarios con la misma contraseña obtienen el mismo hash, como se observa en las filas de <code>estudiante1</code> y <code>estudiante2</code> de la Figura 3, y un atacante que obtenga la tabla puede probar miles de millones de candidatos por segundo o usar tablas precalculadas. Combinado con H1, permite recuperar las contraseñas reales.</p>
+<p><b>Corrección</b> (commit <code>4c2a173</code>):</p>
+<pre class="bien">def hash_clave(clave):
+    # scrypt con sal aleatoria por usuario; el resultado incluye algoritmo, parámetros y sal
+    return generate_password_hash(clave, method="scrypt")
+
+def verificar_clave(hash_guardado, clave):
+    return check_password_hash(hash_guardado, clave)</pre>
+<p>scrypt es una función de derivación deliberadamente costosa en tiempo y memoria. La verificación ya no se hace en la consulta SQL: se recupera la fila por nombre de usuario y se compara el hash en la aplicación en tiempo constante. La prueba <code>test_cp6_claves_almacenadas_con_hash_y_sal</code> comprueba que dos cuentas con la misma contraseña tienen hashes distintos.</p>
+
+<h2>4.5 H3. Pérdida de control de acceso (A01, CWE-862 y CWE-639)</h2>
+<pre class="mal">@bp.route("/usuarios")
+@login_requerido                 # solo comprueba que haya sesión, no el rol
+def usuarios(): ...
+
+@bp.route("/perfil/&lt;int:uid&gt;/clave", methods=["POST"])
+@login_requerido
+def cambiar_clave(uid):          # el identificador viene de la URL
+    con.execute("UPDATE usuarios SET clave = ? WHERE id = ?", (hash_clave(request.form["nueva"]), uid))</pre>
+<p><b>Consecuencias.</b> El enlace a la gestión de usuarios se ocultaba en el menú para los roles sin permiso, pero el servidor no verificaba el rol. Un estudiante que escribe la dirección <code>/admin/usuarios</code> accede a la gestión de usuarios (Figura 4), puede crear cuentas de administrador o cambiar su propio rol. Además, al modificar el número de la URL del perfil puede ver los datos de cualquier usuario y cambiarle la contraseña sin conocer la actual (Figura 5), lo que equivale a tomar el control de la cuenta del administrador. La comprobación de <code>/notas</code> sí existía, lo que muestra el riesgo de repartir las comprobaciones vista por vista.</p>
+<figure><img class="media" src="../evidencias/capturas/v1_h3_estudiante_en_admin.png"><figcaption>Figura 4. Versión 1: un estudiante accede a la gestión de usuarios escribiendo la URL.</figcaption></figure>
+<figure><img class="media" src="../evidencias/capturas/v1_h3_perfil_ajeno.png"><figcaption>Figura 5. Versión 1: un estudiante abre el perfil del administrador y puede cambiar su contraseña.</figcaption></figure>
+<p><b>Corrección</b> (commit <code>937463f</code>). La autorización se retira de las vistas y se concentra en un único punto que se ejecuta antes de cada petición:</p>
+<pre class="bien">PERMISOS = {
+    "recursos.notas":       {"docente"},
+    "recursos.editar_nota": {"docente"},
+    "admin.usuarios":       {"administrador"},
+    "admin.nuevo":          {"administrador"},
+    ...
+}
+
+def control_de_acceso():
+    cargar_usuario()
+    endpoint = request.endpoint
+    ...
+    if endpoint not in PUBLICOS:
+        if g.usuario is None:
+            return redirect(url_for("auth.login"))
+        if g.usuario["rol"] not in PERMISOS.get(endpoint, ()):      # denegación por defecto
+            auditar("ACCESO_DENEGADO", "DENEGADO", f"{request.method} {request.path}")
+            abort(403)
+
+# recursos.py: el perfil ya no recibe un identificador
+@bp.route("/perfil/clave", methods=["POST"])
+def cambiar_clave():
+    guardada = con.execute("SELECT clave FROM usuarios WHERE id = ?", (g.usuario["id"],)).fetchone()["clave"]
+    if not verificar_clave(guardada, request.form.get("actual", "")): ...</pre>
+
+<h2>4.6 H4. Sesiones que no se invalidan (A07, CWE-613)</h2>
+<pre class="mal">session["usuario_id"] = fila["id"]
+session["rol"] = fila["rol"]          # el rol queda guardado en la cookie
+...
+@bp.route("/logout")                  # por GET y sin token
+def logout():
+    session.clear()                   # solo borra la cookie en ESTE navegador</pre>
+<p><b>Consecuencias.</b> La sesión predeterminada de Flask se guarda completa en una cookie firmada, sin estado en el servidor. Cerrar sesión le pide al navegador que la descarte, pero una copia de esa cookie, obtenida de un equipo compartido o de tráfico sin cifrar, sigue siendo válida indefinidamente (Figura 6). Por la misma razón, desactivar una cuenta o quitarle un rol no tenía efecto hasta que el usuario volviera a iniciar sesión.</p>
+<figure><img class="media" src="../evidencias/capturas/v1_h4_cookie_reutilizada.png"><figcaption>Figura 6. Versión 1: la cookie copiada antes de cerrar sesión sigue dando acceso.</figcaption></figure>
+<p><b>Corrección</b> (commit <code>937463f</code>):</p>
+<pre class="bien">def crear_sesion(usuario_id):
+    session.clear()                                   # evita fijación de sesión
+    token = secrets.token_urlsafe(32)
+    con.execute("INSERT INTO sesiones (token_hash, usuario_id, creada, ultima, ip) VALUES (?, ?, ?, ?, ?)",
+                (_hash_token(token), usuario_id, ahora, ahora, request.remote_addr))
+    session["token"] = token
+
+def cerrar_sesion():
+    con.execute("DELETE FROM sesiones WHERE token_hash = ?", (_hash_token(token),))
+    session.clear()</pre>
+<p>En cada petición, <code>cargar_usuario</code> busca el token en la tabla, comprueba que la cuenta siga activa y que no se hayan superado los tiempos de inactividad y de vida máxima, y lee el rol vigente de la base. El cierre de sesión pasó a ser una petición POST con token anti-CSRF.</p>
+
+<h2>4.7 Hallazgos H5 a H8</h2>
+<table>
+  <tr><th style="width:6%">ID</th><th style="width:34%">Código en la versión 1</th><th>Consecuencia</th><th style="width:32%">Código en la versión 2</th></tr>
+  <tr><td>H5</td><td><code>app.secret_key = "clave-secreta-portal"</code><br><code>app.run(host="0.0.0.0", debug=True)</code></td><td>Quien lea el repositorio puede firmar cookies y suplantar a cualquier usuario. El depurador de Werkzeug permite ejecutar código en el servidor.</td><td><code>SECRET_KEY=clave_secreta()</code> (variable de entorno o archivo con permisos 0600)<br><code>run(host="127.0.0.1", debug=False)</code></td></tr>
+  <tr><td>H6</td><td><code>request.form["rol"]</code> y los demás campos se insertan sin revisar; formularios sin token.</td><td>Roles inexistentes, notas fuera de rango, contraseñas triviales y peticiones falsificadas desde otro sitio. Un usuario duplicado mostraba la traza del error.</td><td><code>validar_datos_usuario</code>, <code>validar_nota</code>, token CSRF verificado en cada POST y manejador de errores genérico.</td></tr>
+  <tr><td>H7</td><td><code>error = "El usuario no existe"</code><br><code>error = "Contraseña incorrecta"</code></td><td>Permite enumerar las cuentas válidas (Figura 7) y probar contraseñas sin límite.</td><td><code>MENSAJE_GENERICO</code> único; bloqueo de 15 minutos tras 5 fallos; verificación señuelo para igualar tiempos.</td></tr>
+  <tr><td>H8</td><td>Sin registro.</td><td>Un ataque no deja rastro y no puede investigarse ni atribuirse.</td><td><code>auditar(evento, resultado, detalle)</code> en inicios de sesión, denegaciones y cambios administrativos.</td></tr>
+</table>
+<figure><img class="media" src="../evidencias/capturas/v1_h7_enumeracion.png"><figcaption>Figura 7. Versión 1: el mensaje de error revela que el usuario no existe.</figcaption></figure>
+
+<h2>4.8 Resultados de las herramientas</h2>
+<table>
+  <tr><th style="width:16%">Herramienta</th><th>Revisión 1 (versión 1)</th><th style="width:26%">Revisión 2 (versión 2)</th></tr>
+  <tr><td>Bandit 1.9.4</td><td>5 hallazgos en 210 líneas: B201 depuración activa (alta), B104 escucha en todas las interfaces (media), B608 inyección SQL en <code>auth.py</code> líneas 27 y 31 (media), B105 clave escrita en el código (baja).</td><td>0 hallazgos en 474 líneas.</td></tr>
+  <tr><td>Semgrep 1.188.0</td><td>5 hallazgos con 157 reglas: depuración activa y host 0.0.0.0 en <code>app.py</code>; tres de inyección SQL por datos de la petición que llegan a <code>execute()</code> en <code>auth.py</code>.</td><td>0 hallazgos con 157 reglas.</td></tr>
+  <tr><td>pytest</td><td>18 pruebas fallidas y 5 superadas.</td><td>23 pruebas superadas.</td></tr>
+</table>
+<p>Las herramientas de análisis estático detectaron H5 y la parte de H1 situada en el inicio de sesión. No detectaron la inyección de la búsqueda, el hash sin sal, la ausencia de autorización, el problema de las sesiones ni la falta de registro, que son defectos de diseño y de lógica. Estos seis hallazgos se identificaron con la revisión manual y las pruebas. Las salidas completas se conservan en la carpeta <code>evidencias/</code> del proyecto.</p>
+
+<h1>5. Pruebas de seguridad</h1>
+<p>Las pruebas se ejecutaron exclusivamente sobre la aplicación desarrollada, en el equipo local (127.0.0.1) y con cuentas de prueba. Cada caso se ejecutó de dos formas: de manera automatizada con pytest y en un navegador Chrome controlado por el script <code>evidencias/capturar.py</code>. La franja oscura de la parte superior de cada captura la añade ese script para dejar constancia de la URL final y del código HTTP.</p>
+
+<div class="caso">
+<h2>5.1 CP1. Autenticación correcta</h2>
+<table>
+  <tr><th style="width:22%">Objetivo</th><td>Verificar que un usuario registrado inicia sesión con credenciales válidas.</td></tr>
+  <tr><th>Datos utilizados</th><td>Usuario <code>estudiante1</code> con su contraseña de prueba, definida en <code>semilla.ejemplo.json</code>.</td></tr>
+  <tr><th>Resultado esperado</th><td>Redirección a la página de inicio, que muestra el nombre y el rol; el menú solo ofrece los recursos del rol estudiante.</td></tr>
+  <tr><th>Resultado obtenido</th><td class="ok">Conforme. Se crea la sesión, se registra el evento LOGIN_OK y el menú no muestra «Sistema administrativo», «Usuarios» ni «Auditoría».</td></tr>
+</table>
+</div>
+<figure><img class="media" src="../evidencias/capturas/v2_cp1b_inicio.png"><figcaption>Figura 8. CP1: sesión iniciada con el rol estudiante.</figcaption></figure>
+
+<div class="caso">
+<h2>5.2 CP2. Autenticación incorrecta</h2>
+<table>
+  <tr><th style="width:22%">Objetivo</th><td>Comprobar que el sistema rechaza contraseñas inválidas, no revela si la cuenta existe y limita los intentos.</td></tr>
+  <tr><th>Datos utilizados</th><td>a) <code>estudiante1</code> con <code>ClaveEquivocada1!</code>. b) <code>usuario.fantasma</code>, que no existe. c) Cinco intentos fallidos con <code>estudiante2</code> y un sexto con su contraseña correcta.</td></tr>
+  <tr><th>Resultado esperado</th><td>HTTP 401 con el mismo mensaje en a) y b). En c), la cuenta queda bloqueada y el sexto intento se rechaza aunque la contraseña sea correcta.</td></tr>
+  <tr><th>Resultado obtenido</th><td class="ok">Conforme. Los tres escenarios devuelven HTTP 401 con «Usuario o contraseña incorrectos.»; la bitácora registra CUENTA_BLOQUEADA.</td></tr>
+</table>
+</div>
+<figure><img class="media" src="../evidencias/capturas/v2_cp2a_clave_invalida.png"><figcaption>Figura 9. CP2: contraseña incorrecta rechazada con mensaje genérico.</figcaption></figure>
+<figure><img class="media" src="../evidencias/capturas/v2_cp2c_bloqueo.png"><figcaption>Figura 10. CP2: tras cinco fallos, la contraseña correcta también se rechaza.</figcaption></figure>
+
+<div class="caso">
+<h2>5.3 CP3. Acceso no autorizado</h2>
+<table>
+  <tr><th style="width:22%">Objetivo</th><td>Intentar acceder a funciones administrativas con una cuenta de usuario común.</td></tr>
+  <tr><th>Datos utilizados</th><td>Sesión de <code>estudiante1</code>. Peticiones directas a <code>/admin/usuarios</code>, <code>/admin/auditoria</code>, <code>/notas</code> y <code>/perfil/1</code>; POST a <code>/admin/usuarios/nuevo</code> con rol administrador y a <code>/notas/1</code> con nota 10.</td></tr>
+  <tr><th>Resultado esperado</th><td>HTTP 403 en las funciones de otros roles, 404 en el perfil ajeno, ningún cambio en la base y un evento ACCESO_DENEGADO por intento.</td></tr>
+  <tr><th>Resultado obtenido</th><td class="ok">Conforme. Las respuestas son 403 y 404; no se creó el usuario, no cambió el rol ni la nota, y la bitácora registró cada intento.</td></tr>
+</table>
+</div>
+<figure><img class="media" src="../evidencias/capturas/v2_cp3a_admin_403.png"><figcaption>Figura 11. CP3: el estudiante recibe 403 al solicitar la gestión de usuarios.</figcaption></figure>
+
+<div class="caso">
+<h2>5.4 CP4. Validación de entradas</h2>
+<table>
+  <tr><th style="width:22%">Objetivo</th><td>Ingresar datos incorrectos y cadenas especiales para comprobar su tratamiento seguro.</td></tr>
+  <tr><th>Datos utilizados</th><td>Inicio de sesión con <code>admin'--</code>, <code>' OR '1'='1</code> y <code>' OR 1=1--</code>. Búsqueda con <code>' UNION SELECT clave FROM usuarios--</code> y <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>. Alta de usuario con usuario <code>&lt;script&gt;alert(1)</code>, nombre <code>Robert'); DROP TABLE usuarios;--</code>, correo <code>no-es-un-correo</code>, clave <code>123</code> y rol <code>superadmin</code>. Notas <code>15</code>, <code>-1</code> y <code>abc</code>. POST sin token CSRF.</td></tr>
+  <tr><th>Resultado esperado</th><td>Ninguna cadena concede acceso ni altera la consulta; los datos inválidos se rechazan con un mensaje por campo y no se guardan; el HTML se muestra como texto; el POST sin token devuelve 400.</td></tr>
+  <tr><th>Resultado obtenido</th><td class="ok">Conforme. Inicio de sesión: 401. Búsqueda: 200 sin filas y sin hashes. Formularios: 400 con los errores de validación y sin cambios en la base. La tabla <code>usuarios</code> sigue intacta.</td></tr>
+</table>
+</div>
+<figure><img class="media" src="../evidencias/capturas/v2_cp4a_sqli_login.png"><figcaption>Figura 12. CP4: la inyección SQL de la Figura 2 ya no concede acceso.</figcaption></figure>
+<figure><img class="media" src="../evidencias/capturas/v2_cp4e_formulario_invalido.png"><figcaption>Figura 13. CP4: el formulario rechaza los datos inválidos y muestra las cadenas especiales como texto.</figcaption></figure>
+
+<div class="caso">
+<h2>5.5 CP5. Gestión de sesiones</h2>
+<table>
+  <tr><th style="width:22%">Objetivo</th><td>Verificar que no se accede a funcionalidades protegidas después de cerrar sesión.</td></tr>
+  <tr><th>Datos utilizados</th><td>Sesión de <code>estudiante1</code>. Se copia la cookie de sesión, se cierra la sesión, se solicita <code>/portal</code>, se restaura la cookie copiada y se solicita <code>/portal</code> otra vez.</td></tr>
+  <tr><th>Resultado esperado</th><td>En ambos casos el sistema redirige al inicio de sesión. La cookie tiene los atributos <code>HttpOnly</code> y <code>SameSite</code>.</td></tr>
+  <tr><th>Resultado obtenido</th><td class="ok">Conforme. La cookie copiada deja de ser válida porque su sesión se eliminó en el servidor. También se comprobó que una cuenta desactivada por el administrador pierde de inmediato su sesión abierta.</td></tr>
+</table>
+</div>
+<figure><img class="media" src="../evidencias/capturas/v2_cp5b_cookie_reutilizada.png"><figcaption>Figura 14. CP5: la cookie reutilizada tras el cierre de sesión es rechazada (compárese con la Figura 6).</figcaption></figure>
+
+<h2>5.6 Pruebas complementarias y ejecución automatizada</h2>
+<table>
+  <tr><th style="width:8%">Caso</th><th style="width:30%">Objetivo</th><th>Resultado obtenido</th></tr>
+  <tr><td>CP6</td><td>Protección de credenciales.</td><td class="ok">Conforme. La base no contiene contraseñas en texto plano y dos cuentas con la misma contraseña tienen hashes distintos; los errores no exponen trazas ni nombres de tablas.</td></tr>
+  <tr><td>CP7</td><td>Registro de eventos.</td><td class="ok">Conforme. Se registran LOGIN_FALLIDO, LOGIN_OK y ACCESO_DENEGADO; la bitácora no contiene las contraseñas utilizadas.</td></tr>
+</table>
+<figure><img src="../evidencias/capturas/v2_admin_usuarios.png" class="media"><figcaption>Figura 15. Gestión de usuarios vista por el administrador; la cuenta de la prueba CP2 figura como bloqueada.</figcaption></figure>
+<figure><img src="../evidencias/capturas/v2_auditoria.png" class="media"><figcaption>Figura 16. Bitácora de auditoría con los eventos generados por las pruebas.</figcaption></figure>
+<p>Salida de <code>pytest</code> sobre la versión 2 (archivo <code>evidencias/revision2_pytest.txt</code>):</p>
+<pre>__PYTEST__</pre>
+
+<h1>6. Conclusiones</h1>
+<p>La primera versión de la aplicación funcionaba correctamente para un usuario honesto y, sin embargo, permitía que cualquier persona iniciara sesión como administrador con una sola cadena de texto. La funcionalidad y la seguridad son propiedades distintas, y la segunda solo se observa cuando se intenta usar el sistema de una forma no prevista. Por esa razón las pruebas de abuso deben escribirse junto con las funcionales.</p>
+<p>Las herramientas de análisis estático resultaron útiles pero insuficientes: encontraron dos de los ocho hallazgos. Los defectos más graves, la ausencia de autorización en el servidor y las sesiones que no se invalidaban, no son errores de una línea sino decisiones de diseño, y solo aparecieron con la revisión manual guiada por la lista de verificación y con las pruebas. El análisis estático, la revisión por personas y las pruebas dinámicas se complementan.</p>
+<p>La corrección más eficaz no consistió en añadir comprobaciones a cada vista, sino en retirarlas y concentrarlas en un punto único con denegación por defecto. Un control que depende de que el programador recuerde aplicarlo en cada ruta termina faltando en alguna, como ocurrió en la versión 1, donde <code>/notas</code> verificaba el rol y <code>/admin/usuarios</code> no.</p>
+<p>Las principales dificultades encontradas fueron las siguientes:</p>
+<table>
+  <tr><th style="width:34%">Dificultad</th><th>Causa y solución</th></tr>
+  <tr><td>La sesión predeterminada de Flask no puede invalidarse.</td><td>Se almacena completa en la cookie. Se implementó una tabla de sesiones en el servidor y la cookie pasó a contener solo un token.</td></tr>
+  <tr><td>Orden de las verificaciones.</td><td>Si el token CSRF se comprobaba antes que el rol, un intento no autorizado devolvía 400 en lugar de 403 y no quedaba registrado como acceso denegado. Se fijó el orden autenticación, autorización, CSRF.</td></tr>
+  <tr><td>La política CSP bloqueaba estilos propios.</td><td>Tres plantillas usaban atributos <code>style</code> en línea, incompatibles con <code>default-src 'self'</code>. Se trasladaron a la hoja de estilos (corrección 4).</td></tr>
+  <tr><td>Comparación de tipos en SQLite.</td><td>Una primera versión del listado comparaba una columna numérica con el texto que devuelve <code>strftime</code>, lo que en SQLite siempre resulta falso y ocultaba el estado «Bloqueado». Se sustituyó por un parámetro numérico.</td></tr>
+  <tr><td>Costo del hash seguro.</td><td>Con scrypt la batería de pruebas pasó de 0,15 a 4,8 segundos. Es el efecto buscado: el mismo costo que percibe la prueba lo paga un atacante en cada intento.</td></tr>
+</table>
+<p>Quedan como riesgos residuales, fuera del alcance de esta entrega, el uso de HTTPS en un despliegue real (la aplicación ya admite marcar la cookie como <code>Secure</code>), la autenticación de múltiples factores, la limitación de peticiones por dirección IP y la protección de la bitácora contra modificaciones por parte de quien administre el servidor.</p>
+
+<h1>7. Referencias</h1>
+<div class="ref">
+<p>Bandit Developers. (s. f.). <i>Bandit: Security linter for Python</i>. https://bandit.readthedocs.io/</p>
+<p>MITRE. (s. f.). <i>Common Weakness Enumeration (CWE)</i>. https://cwe.mitre.org/</p>
+<p>OWASP Foundation. (s. f.). <i>Application Security Verification Standard (ASVS)</i>. https://owasp.org/www-project-application-security-verification-standard/</p>
+<p>OWASP Foundation. (s. f.). <i>OWASP Cheat Sheet Series: Authentication, Session Management, Password Storage, SQL Injection Prevention, Cross-Site Request Forgery Prevention</i>. https://cheatsheetseries.owasp.org/</p>
+<p>OWASP Foundation. (s. f.). <i>OWASP Top 10:2025</i>. https://owasp.org/Top10/2025/</p>
+<p>Pallets. (s. f.). <i>Flask documentation: Security considerations</i>. https://flask.palletsprojects.com/en/stable/web-security/</p>
+<p>Percival, C., y Josefsson, S. (2016). <i>The scrypt password-based key derivation function</i> (RFC 7914). IETF. https://www.rfc-editor.org/rfc/rfc7914</p>
+<p>Saltzer, J. H., y Schroeder, M. D. (1975). The protection of information in computer systems. <i>Proceedings of the IEEE, 63</i>(9), 1278-1308.</p>
+<p>Semgrep, Inc. (s. f.). <i>Semgrep documentation</i>. https://semgrep.dev/docs/</p>
+</div>
+
+<h1>Anexo. Ejecución de la aplicación y de las pruebas</h1>
+<pre>python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python app.py                 # http://127.0.0.1:5050
+.venv/bin/pytest                        # 23 pruebas de seguridad
+.venv/bin/bandit app.py auth.py admin.py recursos.py db.py seguridad.py claves.py
+git log --oneline                       # ciclos de revisión-corrección
+git diff v1 v2                          # diferencias entre la versión 1 y la versión 2</pre>
+<p>Las cuentas de prueba (administrador, docente y dos estudiantes) se cargan desde <code>semilla.ejemplo.json</code> la primera vez que se inicia la aplicación.</p>
+</body>
+</html>

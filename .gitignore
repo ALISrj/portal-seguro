@@ -4,3 +4,4 @@ __pycache__/
 .pytest_cache/
 semilla.json
 .clave_secreta
+informe/_informe_render.html
