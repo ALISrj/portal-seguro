@@ -31,9 +31,10 @@ with open(os.path.join(RAIZ, "semilla.ejemplo.json"), encoding="utf-8") as f:
     CLAVES = {u["usuario"]: u["clave"] for u in json.load(f)["usuarios"]}
 
 # (nombre, duracion en segundos) segun informe/guion_narracion.md
-BLOQUES = [("1. Presentacion", 35), ("2. Arquitectura", 55), ("3. Funcionamiento por rol", 75),
-           ("4. Acceso no autorizado", 55), ("5. Entradas maliciosas", 60), ("6. Sesiones", 40),
-           ("7. Auditoria", 40), ("8. Revision de codigo", 50), ("9. Cierre", 25)]
+BLOQUES = [("1. Presentacion", 28), ("2. Arquitectura", 44), ("3. Funcionamiento por rol", 60),
+           ("4. Acceso no autorizado", 44), ("5. Entradas maliciosas", 48), ("6. Sesiones", 32),
+           ("7. Validacion y auditoria", 59), ("8. Revision de codigo", 40), ("9. Cierre", 20)]
+RITMO = 0.8   # las pausas internas se acortan en la misma proporcion que los bloques
 
 DECORADO = r"""
 (() => {
@@ -141,7 +142,7 @@ class Reloj:
 
 
 def pausa(page, s):
-    page.wait_for_timeout(int(s * 1000 * ESCALA))
+    page.wait_for_timeout(int(s * 1000 * ESCALA * RITMO))
 
 
 def clic(page, selector, antes=0.35):
@@ -300,6 +301,18 @@ def grabar(page, ctx, esc):
     # ---- 7. Auditoria ----
     r.empezar(*next(B))
     entrar(page, "admin", ritmo=40); pausa(page, 1)
+    with page.expect_navigation():
+        clic(page, "header nav >> text=Usuarios")
+    pausa(page, 1.5)
+    with page.expect_navigation():
+        clic(page, "text=Nuevo usuario")
+    escribir_en(page, "#usuario", "<script>alert(1)", 40)
+    escribir_en(page, "#nombre", "Robert'); DROP TABLE usuarios;--", 35)
+    escribir_en(page, "#correo", "no-es-un-correo", 40)
+    escribir_en(page, "#clave", "123", 90)
+    with page.expect_navigation():
+        clic(page, "main button[type=submit]")
+    pausa(page, 14)
     with page.expect_navigation():
         clic(page, "header nav >> text=Auditoría")
     pausa(page, 4)
