@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block contenido %}
-<div class="tarjeta" style="max-width:520px">
+<div class="tarjeta media">
   <h1>{% if u %}Editar usuario{% else %}Nuevo usuario{% endif %}</h1>
   {% for e in errores %}<div class="error">{{ e }}</div>{% endfor %}
   <form method="post" autocomplete="off">
@@ -25,7 +25,7 @@
     <p class="tenue">Guardar también desbloquea la cuenta si estaba bloqueada por intentos fallidos.</p>
     {% endif %}
     <button type="submit">Guardar</button>
-    <a href="{{ url_for('admin.usuarios') }}" style="margin-left:12px">Cancelar</a>
+    <a href="{{ url_for('admin.usuarios') }}" class="separado">Cancelar</a>
   </form>
 </div>
 {% endblock %}

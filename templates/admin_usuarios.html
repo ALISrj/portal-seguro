@@ -5,7 +5,7 @@
   <form method="get" class="fila">
     <input type="text" name="q" maxlength="50" value="{{ q }}" placeholder="Buscar por usuario o nombre">
     <button type="submit">Buscar</button>
-    <a class="boton" style="margin-top:0" href="{{ url_for('admin.nuevo') }}">Nuevo usuario</a>
+    <a class="boton sin-margen" href="{{ url_for('admin.nuevo') }}">Nuevo usuario</a>
   </form>
   {% for e in errores %}<div class="error">{{ e }}</div>{% endfor %}
   {% if q %}<p class="tenue">Resultados para: {{ q }}</p>{% endif %}

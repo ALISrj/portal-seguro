@@ -31,3 +31,7 @@ td form { display: flex; gap: 6px; margin: 0; }
 td form input { width: 90px; }
 td form button { margin: 0; padding: 6px 10px; font-size: 13px; }
 .ok { color: #1d5a2c; font-weight: 600; } .mal { color: #8a1c1c; font-weight: 600; }
+.sin-margen { margin-top: 0; }
+.media { max-width: 520px; }
+.separado { margin-left: 12px; }
+.centrada { text-align: center; }

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block titulo %}Error {{ codigo }}{% endblock %}
 {% block contenido %}
-<div class="tarjeta" style="text-align:center">
+<div class="tarjeta centrada">
   <p class="codigo">{{ codigo }}</p>
   <p>{{ mensaje }}</p>
   <a class="boton" href="{{ url_for('inicio') }}">Volver al inicio</a>
