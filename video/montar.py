@@ -15,6 +15,13 @@ VIDEO = os.path.join(AQUI, "portal_demo_sin_voz.mp4")
 SALIDA = os.path.join(AQUI, sys.argv[1] if len(sys.argv) > 1 else "portal_demo_con_voz.mp4")
 
 CORTES = [
+    # Alex: grabo viendo el video y dijo "ya" al darle play en el inicio de cada bloque;
+    # se quita el "ya" y el resto conserva su posicion respecto a esa marca.
+    ("alex_bloque1.m4a", 3.08, 29.03, 1.37),
+    ("alex_bloque2.m4a", 2.38, 39.36, 29.15),
+    ("alex_bloque3.m4a", 2.21, 53.7, 73.17),
+    ("alex_bloque4.m4a", 1.98, 39.02, 133.13),
+    ("alex_bloque9.m4a", 1.7, 11.01, 355.2),
     # Bloque 5 (2:56): inyeccion SQL, fuerza bruta, sexto intento
     ("sebastian_bloque5.m4a", 0.00, 17.80, 177.5),
     ("sebastian_bloque5.m4a", 17.95, 22.85, 196.0),
