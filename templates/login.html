@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<div class="tarjeta estrecha">
+  <h1>Iniciar sesión</h1>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="post">
+    <label for="usuario">Usuario</label>
+    <input type="text" id="usuario" name="usuario" autofocus>
+    <label for="clave">Contraseña</label>
+    <input type="password" id="clave" name="clave">
+    <button type="submit">Ingresar</button>
+  </form>
+</div>
+{% endblock %}

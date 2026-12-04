@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="tarjeta">
+  <h1>Perfil</h1>
+  <table>
+    <tr><th>Usuario</th><td>{{ u.usuario }}</td></tr>
+    <tr><th>Nombre</th><td>{{ u.nombre }}</td></tr>
+    <tr><th>Correo</th><td>{{ u.correo }}</td></tr>
+    <tr><th>Rol</th><td>{{ u.rol }}</td></tr>
+  </table>
+</div>
+<div class="tarjeta">
+  <h2>Cambiar contraseña</h2>
+  {% for e in errores %}<div class="error">{{ e }}</div>{% endfor %}
+  <form method="post" action="{{ url_for('recursos.cambiar_clave', uid=u.id) }}">
+    <label for="nueva">Nueva contraseña</label>
+    <input type="password" id="nueva" name="nueva">
+    <button type="submit">Cambiar</button>
+  </form>
+</div>
+{% endblock %}

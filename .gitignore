@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.db
+.pytest_cache/
+semilla.json
+.clave_secreta

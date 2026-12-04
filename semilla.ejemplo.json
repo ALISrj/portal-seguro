@@ -1,0 +1,15 @@
+{
+  "_nota": "Cuentas de PRUEBA para el entorno local. No usar estas claves fuera de la demostracion.",
+  "usuarios": [
+    {"usuario": "admin",       "nombre": "Ana Administradora", "correo": "admin@portal.test",       "rol": "administrador", "clave": "Admin#2026utpl"},
+    {"usuario": "docente1",    "nombre": "Diego Docente",      "correo": "docente1@portal.test",    "rol": "docente",       "clave": "Docente#2026utpl"},
+    {"usuario": "estudiante1", "nombre": "Elena Estudiante",   "correo": "estudiante1@portal.test", "rol": "estudiante",    "clave": "Estudiante#2026utpl"},
+    {"usuario": "estudiante2", "nombre": "Esteban Estudiante", "correo": "estudiante2@portal.test", "rol": "estudiante",    "clave": "Estudiante#2026utpl"}
+  ],
+  "notas": [
+    {"estudiante": "estudiante1", "materia": "Seguridad de la Informacion", "nota": 8.5},
+    {"estudiante": "estudiante1", "materia": "Bases de Datos",              "nota": 9.0},
+    {"estudiante": "estudiante2", "materia": "Seguridad de la Informacion", "nota": 7.0},
+    {"estudiante": "estudiante2", "materia": "Bases de Datos",              "nota": 6.5}
+  ]
+}

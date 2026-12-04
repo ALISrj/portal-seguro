@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="tarjeta">
+  <h1>Portal académico</h1>
+  <p class="tenue">Recurso disponible para todos los usuarios autenticados.</p>
+  <h2>Anuncios</h2>
+  <ul>
+    <li>Las evaluaciones del segundo bimestre inician el 14 de diciembre.</li>
+    <li>La entrega del proyecto de Seguridad de la Información es la semana 8.</li>
+  </ul>
+</div>
+{% if actual.rol == 'estudiante' %}
+<div class="tarjeta">
+  <h2>Mis notas</h2>
+  <table>
+    <tr><th>Materia</th><th>Nota</th></tr>
+    {% for n in notas %}<tr><td>{{ n.materia }}</td><td>{{ n.nota }}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

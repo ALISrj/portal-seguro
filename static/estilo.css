@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f4f6f9; color: #1c2430; }
+header { background: #12355b; color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 24px; }
+header .marca { font-weight: 700; font-size: 18px; }
+header nav { display: flex; gap: 16px; flex: 1; }
+header a { color: #dbe7f5; text-decoration: none; }
+header a:hover { color: #fff; text-decoration: underline; }
+header .quien { font-size: 14px; display: flex; gap: 12px; align-items: center; }
+header form { margin: 0; }
+header button.enlace { background: none; border: 1px solid #7fa3cc; color: #fff; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+.etiqueta { background: #f2b705; color: #1c2430; border-radius: 10px; padding: 2px 8px; font-size: 12px; font-weight: 600; }
+main { max-width: 960px; margin: 28px auto; padding: 0 20px; }
+.tarjeta { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 22px; margin-bottom: 20px; }
+.estrecha { max-width: 380px; margin: 60px auto; }
+h1 { font-size: 24px; margin: 0 0 14px; }
+h2 { font-size: 18px; margin: 0 0 10px; }
+label { display: block; font-size: 14px; margin: 12px 0 4px; font-weight: 600; }
+input[type=text], input[type=password], input[type=email], input[type=number], select { width: 100%; padding: 8px 10px; border: 1px solid #b8c2cf; border-radius: 4px; font-size: 15px; }
+button, .boton { background: #12355b; color: #fff; border: 0; padding: 9px 16px; border-radius: 4px; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 14px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e3e8ee; font-size: 14px; }
+th { background: #eef2f7; }
+.error { background: #fde8e8; border: 1px solid #e5a3a3; color: #8a1c1c; padding: 10px 12px; border-radius: 4px; margin: 10px 0; }
+.aviso { background: #e6f4ea; border: 1px solid #9fd0ad; color: #1d5a2c; padding: 10px 12px; border-radius: 4px; margin: 10px 0; }
+.fila { display: flex; gap: 10px; align-items: end; }
+.fila input { flex: 1; }
+.fila button { margin-top: 0; }
+.tenue { color: #5b6878; font-size: 13px; }
+.codigo { font-size: 64px; font-weight: 700; color: #12355b; margin: 0; }
+td form { display: flex; gap: 6px; margin: 0; }
+td form input { width: 90px; }
+td form button { margin: 0; padding: 6px 10px; font-size: 13px; }
+.ok { color: #1d5a2c; font-weight: 600; } .mal { color: #8a1c1c; font-weight: 600; }

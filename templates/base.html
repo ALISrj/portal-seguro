@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{% block titulo %}Portal Académico{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+<header>
+  <span class="marca">Portal Académico</span>
+  <nav>
+  {% if actual %}
+    <a href="{{ url_for('inicio') }}">Inicio</a>
+    <a href="{{ url_for('recursos.portal') }}">Portal académico</a>
+    {% if actual.rol == 'docente' %}<a href="{{ url_for('recursos.notas') }}">Sistema administrativo</a>{% endif %}
+    {% if actual.rol == 'administrador' %}<a href="{{ url_for('admin.usuarios') }}">Usuarios</a>{% endif %}
+    <a href="{{ url_for('recursos.perfil') }}">Mi perfil</a>
+  {% endif %}
+  </nav>
+  {% if actual %}
+  <span class="quien">{{ actual.nombre }} <span class="etiqueta">{{ actual.rol }}</span>
+    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+  </span>
+  {% endif %}
+</header>
+<main>
+  {% for m in get_flashed_messages() %}<div class="aviso">{{ m }}</div>{% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+</body>
+</html>
